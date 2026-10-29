@@ -1,5 +1,3 @@
-# Shortlinks API
-
 A URL shortener/bypass service for allowed domains.
 
 ## Global Config
