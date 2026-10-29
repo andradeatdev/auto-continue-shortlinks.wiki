@@ -1,4 +1,4 @@
-A URL shortener/bypass API for [Pahe - Auto continue shortlinks](https://greasyfork.org/scripts/593212-pahe-auto-continue-links) only allowed origins and destinations are stored.
+A URL shortener/bypass API for [Pahe - Auto continue shortlinks](https://greasyfork.org/scripts/593212-pahe-auto-continue-links), only allowed origins and destinations are stored.
 
 ## Global Config
 
