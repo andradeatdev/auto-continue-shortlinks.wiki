@@ -1,10 +1,10 @@
-A URL shortener/bypass service for allowed domains.
+A URL shortener/bypass API for [Pahe - Auto continue shortlinks](https://greasyfork.org/scripts/593212-pahe-auto-continue-links) only allowed origins and destinations are stored.
 
 ## Global Config
 
 | Item | Value |
 |------|-------|
-| **Base URL** | `https://shortlinks.zencore.fun` (or custom domain) |
+| **Base URL** | `https://shortlinks.zencore.fun` |
 | **Rate Limit** | 100 requests/minute per IP (Cloudflare Rate Limiter) |
 | **CORS** | Reflects request `Origin`; allows `GET`, `POST`, `OPTIONS` |
 | **Content-Type** | `application/json` required for `POST` |
