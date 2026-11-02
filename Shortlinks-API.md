@@ -126,3 +126,98 @@ Lists all stored shortlinks (paginated).
 | 403 | `Origin` not allowed |
 | 429 | Rate limit exceeded |
 | 500 | Internal error |
+
+---
+
+## POST /api/titles
+
+Stores or merges the download links for a single torrent title.
+
+**Use case**: Associate a release title with its host links; re-sending the same title only adds new links.
+
+### Request Body
+```json
+{
+  "title": "Shaun.the.Sheep.The.Beast.of.Mossy.Bottom.2026.720p.10bit.WEBRip.6CH.x265.HEVC-PSA",
+  "links": [
+    "https://send.now/abc",
+    "https://1fichier.com/?xyz"
+  ]
+}
+```
+
+### Response Body
+```json
+// Success - created (200)
+{ "status": "ok", "title": "Shaun.the.Sheep...", "created": true, "added": 2, "total": 2 }
+
+// Success - merged (200)
+{ "status": "ok", "title": "Shaun.the.Sheep...", "created": false, "added": 1, "total": 3 }
+
+// Validation error (400)
+{
+  "status": "error",
+  "message": "Invalid title",
+  "errors": [
+    { "field": "links[0]", "message": "Link must be a valid https:// URL" }
+  ]
+}
+```
+
+### Validation Rules
+- `title`: non-empty string; max 512 chars; no control characters
+- `links`: non-empty array; max 50 links per request; each must be a valid `https://` URL up to 2048 chars, without embedded credentials
+- Duplicate links are ignored and existing links are preserved (merge)
+- Max 100 links per title after merge
+- Title matching is case-insensitive and whitespace-normalized, but punctuation is preserved
+
+### Status Codes
+| Code | Reason |
+|------|--------|
+| 200 | Created or merged successfully |
+| 400 | Invalid JSON, invalid title/links, or too many links |
+| 403 | `Origin` not allowed |
+| 429 | Rate limit exceeded |
+| 500 | Internal error |
+
+---
+
+## POST /api/titles/lookup
+
+Returns the stored links for multiple torrent titles in a single request.
+
+**Use case**: Batch-resolve several release titles after scraping.
+
+### Request Body
+```json
+{
+  "titles": [
+    "Shaun.the.Sheep.The.Beast.of.Mossy.Bottom.2026.720p.10bit.WEBRip.6CH.x265.HEVC-PSA",
+    "Animal.Control.S05E05.1080p.10bit.WEBRip.6CH.x265.HEVC-PSA"
+  ]
+}
+```
+
+### Response Body
+```json
+{
+  "status": "ok",
+  "results": [
+    { "title": "Shaun.the.Sheep...", "found": true, "links": ["https://send.now/abc"] },
+    { "title": "Animal.Control...", "found": false, "links": [] }
+  ]
+}
+```
+
+### Validation Rules
+- `titles`: non-empty array; max 100 titles per request
+- Each title: non-empty string up to 512 chars
+- Results preserve the input order; missing titles return `found: false` with an empty `links` array
+
+### Status Codes
+| Code | Reason |
+|------|--------|
+| 200 | Lookup completed |
+| 400 | Invalid JSON or invalid titles |
+| 429 | Rate limit exceeded |
+| 500 | Internal error |
